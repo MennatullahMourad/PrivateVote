@@ -21,7 +21,6 @@ JSON rule: the ballot and the receipt travel through the browser as JSON,
 so every value inside them must be a str (hex or base64), not a big int
 (JavaScript loses precision on large numbers such as RSA signatures).
 """
-
 import hashlib
 import math
 import secrets
@@ -121,7 +120,48 @@ class Election:
     def cast_vote(self, ballot, candidate):
         """Returns a receipt string. ValueError if the token was already used,
         the signature is invalid, the candidate is unknown, or the election is closed."""
-        raise NotImplementedError
+        if not isinstance(ballot, dict):
+            raise ValueError("The ballot is missing or has the wrong format.")
+        token = str(ballot.get("token", ""))
+        signature = str(ballot.get("signature", ""))
+        try:
+            token_id = _token_id(token)
+        except ValueError:
+            token_id = "bad-token"
+        session = "cast-" + token_id[:10]
+
+        def reject(reason):
+            self._record(session, "cast", False)
+            raise ValueError(reason)
+
+        if self._closed:
+            reject("The election is closed. No more votes are accepted.")
+        if not self._signature_ok(token, signature):
+            reject("Invalid ballot: the Registrar's signature does not match this token.")
+        if token_id in self._used_tokens:
+            reject("This ballot has already been used. Each ballot can vote only once.")
+        if candidate not in self._candidates:
+            reject("Unknown candidate. Please choose one of the listed candidates.")
+
+        # Tallier: seal the vote. A fresh AES key per ballot, wrapped with RSA.
+        aes_key = secrets.token_hex(16)
+        sealed_vote = modern.aes_encrypt(candidate, aes_key)
+        wrapped_key = modern.rsa_encrypt(aes_key, self._tallier_public)
+
+        index = len(self._entries)
+        prev = self._entries[-1]["chain_hash"] if self._entries else GENESIS_HASH
+        entry = {"index": index, "token_id": token_id,
+                 "sealed_vote": sealed_vote, "wrapped_key": wrapped_key}
+        entry["chain_hash"] = self._chain_hash(prev, entry)
+        self._entries.append(entry)
+        self._used_tokens.add(token_id)
+        self._record(session, "cast", True)
+        return token_id
+
+    @staticmethod
+    def _chain_hash(prev_hash, entry):
+        data = f'{entry["index"]}|{entry["token_id"]}|{entry["sealed_vote"]}|{entry["wrapped_key"]}'
+        return hashlib.sha256((prev_hash + data).encode()).hexdigest()
 
     # ---- after voting ----
     def close(self):
