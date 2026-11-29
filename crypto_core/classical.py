@@ -1,0 +1,110 @@
+"""
+Classical ciphers from the syllabus (Lectures 2-3, Sections 2-5).
+
+Contract for every cipher:
+    <name>_encrypt(text: str, key) -> str
+    <name>_decrypt(text: str, key) -> str
+    - raise ValueError("readable message") for an empty text or an invalid key;
+      the web page shows this message to the user.
+
+Conventions (follow the sections, so results can be checked by hand):
+    - Caesar, Affine, Monoalphabetic, Vigenere, Autokey, One-Time Pad:
+      encrypt letters only, keep case, leave spaces/digits/punctuation as they are.
+    - Playfair: 5x5 matrix, I/J share a cell, filler X between doubled letters,
+      pad an odd final letter with Z (Section 3 example: MONARCHY).
+    - Hill: C = K . P mod 26 (column vectors, Section 4), 2x2 or 3x3 key,
+      reject keys whose determinant has no inverse mod 26.
+    - Rail Fence: key = number of rails (>= 2), rearranges every character.
+    - Row Transposition: key = digits 1..n (e.g. 4312567) or a keyword, pad with X.
+
+The tests in tests/test_classical.py contain the expected outputs.
+"""
+
+
+def caesar_encrypt(text, key):
+    raise NotImplementedError
+
+
+def caesar_decrypt(text, key):
+    raise NotImplementedError
+
+
+def affine_encrypt(text, key):
+    """key: 'a,b' with gcd(a, 26) == 1."""
+    raise NotImplementedError
+
+
+def affine_decrypt(text, key):
+    raise NotImplementedError
+
+
+def monoalphabetic_encrypt(text, key):
+    """key: keyword (e.g. ZEBRAS) or a full 26-letter alphabet."""
+    raise NotImplementedError
+
+
+def monoalphabetic_decrypt(text, key):
+    raise NotImplementedError
+
+
+def playfair_encrypt(text, key):
+    raise NotImplementedError
+
+
+def playfair_decrypt(text, key):
+    raise NotImplementedError
+
+
+def hill_encrypt(text, key):
+    """key: '3,3,2,5' (row by row) or a 4/9-letter keyword like 'GYBNQKURP'."""
+    raise NotImplementedError
+
+
+def hill_decrypt(text, key):
+    raise NotImplementedError
+
+
+def vigenere_encrypt(text, key):
+    raise NotImplementedError
+
+
+def vigenere_decrypt(text, key):
+    raise NotImplementedError
+
+
+def autokey_encrypt(text, key):
+    raise NotImplementedError
+
+
+def autokey_decrypt(text, key):
+    raise NotImplementedError
+
+
+def generate_otp_key(text):
+    """Random letters, one per letter of `text` (use the `secrets` module)."""
+    raise NotImplementedError
+
+
+def otp_encrypt(text, key):
+    """Key must be at least as long as the number of letters in text."""
+    raise NotImplementedError
+
+
+def otp_decrypt(text, key):
+    raise NotImplementedError
+
+
+def rail_fence_encrypt(text, key):
+    raise NotImplementedError
+
+
+def rail_fence_decrypt(text, key):
+    raise NotImplementedError
+
+
+def row_transposition_encrypt(text, key):
+    raise NotImplementedError
+
+
+def row_transposition_decrypt(text, key):
+    raise NotImplementedError

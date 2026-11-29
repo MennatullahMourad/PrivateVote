@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block hero %}
+<section class="hero hero--home">
+  <div class="container hero__inner">
+    <h1 class="hero__title hero__title--xl">Your Vote. Your Secret.</h1>
+    <p class="hero__ar hero__ar--xl" lang="ar" dir="rtl">صوتك.. سرّك</p>
+    <p class="hero__lead">Protecting every ballot with modern cryptography.</p>
+    <div class="hero__actions">
+      <a class="btn btn--primary" href="{{ url_for('vote') }}">Cast Your Vote ›</a>
+      <a class="btn btn--ghost" href="{{ url_for('lab') }}">Explore Crypto Lab ›</a>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block content %}
+<div class="card placeholder">
+  <h2>Coming next</h2>
+  <p>Home sections (services, how it works, features, live stats) are built in a later step.</p>
+</div>
+{% endblock %}

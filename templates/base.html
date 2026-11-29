@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}PrivateVote{% endblock %} · PrivateVote</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="icon" href="{{ url_for('static', filename='img/logo.svg') }}">
+</head>
+<body>
+
+  <!-- top bar -->
+  <div class="topbar">
+    <div class="container topbar__inner">
+      <span class="topbar__tag">
+        <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="18" height="18">
+        Secure · Private · Verifiable
+      </span>
+      <div class="lang-toggle" title="Arabic version coming later">
+        <span class="lang-toggle__opt" lang="ar">عربي</span>
+        <span class="lang-toggle__opt is-active">EN</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- header -->
+  <header class="header">
+    <div class="container header__inner">
+      <a class="brand" href="{{ url_for('home') }}">
+        <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="PrivateVote logo" width="56" height="56">
+        <span class="brand__text">
+          <span class="brand__name">Private<span>Vote</span></span>
+          <span class="brand__ar" lang="ar" dir="rtl">صوتك سرّك</span>
+        </span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        {% for endpoint, label in nav %}
+          <a href="{{ url_for(endpoint) }}" class="nav__link {% if active == endpoint %}is-active{% endif %}">{{ label }}</a>
+        {% endfor %}
+      </nav>
+      <a class="btn btn--primary" href="{{ url_for('vote') }}">Start Voting <span aria-hidden="true">›</span></a>
+    </div>
+  </header>
+
+  <!-- page hero -->
+  {% block hero %}
+  <section class="hero hero--page">
+    <div class="container hero__inner">
+      <h1 class="hero__title">{% block hero_title %}{% endblock %}</h1>
+      <p class="hero__ar" lang="ar" dir="rtl">{% block hero_ar %}{% endblock %}</p>
+      <p class="hero__lead">{% block hero_lead %}{% endblock %}</p>
+    </div>
+  </section>
+  {% endblock %}
+
+  <main class="page">
+    <div class="container">
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  <!-- footer -->
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div class="footer__brand">
+        <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="64" height="64">
+        <div>
+          <div class="brand__name brand__name--light">PrivateVote</div>
+          <div class="brand__ar" lang="ar" dir="rtl">صوتك سرّك</div>
+        </div>
+      </div>
+      <p class="footer__note">University project –<br>Computer Security &amp; Cryptography</p>
+      <div>
+        <h3 class="footer__title">Quick Links</h3>
+        <ul class="footer__links">
+          {% for endpoint, label in nav %}
+            <li><a href="{{ url_for(endpoint) }}">{{ label }}</a></li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+    <div class="lotus-border" aria-hidden="true"></div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

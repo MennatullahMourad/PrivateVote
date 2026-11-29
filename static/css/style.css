@@ -1,0 +1,111 @@
+/* =========================================================
+   PrivateVote — shared styles
+   Colours come from the design reference (Egyptian identity).
+   ========================================================= */
+:root {
+  --red: #C8102E;
+  --red-dark: #9E0B23;
+  --gold: #C9A227;
+  --gold-soft: #E8D9A8;
+  --ink: #111827;
+  --sand: #F7F1E3;
+  --white: #FFFFFF;
+  --gray: #4B5563;
+  --line: #E5E7EB;
+  --ok: #16A34A;
+  --radius: 12px;
+  --shadow: 0 8px 24px rgba(17, 24, 39, .08);
+  --font: "Poppins", "Segoe UI", system-ui, sans-serif;
+  --font-ar: "Cairo", "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0; font-family: var(--font); color: var(--ink); background: var(--sand);
+  min-height: 100vh; display: flex; flex-direction: column;
+}
+.page { flex: 1; }
+a { color: inherit; text-decoration: none; }
+[lang="ar"] { font-family: var(--font-ar); }
+.container { width: min(1200px, 92%); margin-inline: auto; }
+
+/* ---------- buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; gap: .4rem;
+  padding: .75rem 1.5rem; border-radius: 999px; font-weight: 600;
+  border: 2px solid transparent; transition: background .2s, transform .1s;
+}
+.btn:active { transform: translateY(1px); }
+.btn--primary { background: var(--red); color: var(--white); }
+.btn--primary:hover { background: var(--red-dark); }
+.btn--ghost { border-color: var(--white); color: var(--white); }
+.btn--ghost:hover { background: rgba(255, 255, 255, .12); }
+
+/* ---------- top bar ---------- */
+.topbar { background: var(--ink); color: #E5E7EB; font-size: .85rem; }
+.topbar__inner { display: flex; justify-content: space-between; align-items: center; padding: .45rem 0; }
+.topbar__tag { display: inline-flex; align-items: center; gap: .5rem; }
+.lang-toggle { display: flex; border: 1px solid #4B5563; border-radius: 999px; overflow: hidden; }
+.lang-toggle__opt { padding: .15rem .8rem; }
+.lang-toggle__opt.is-active { background: var(--red); color: var(--white); }
+
+/* ---------- header ---------- */
+.header { background: var(--white); box-shadow: 0 1px 0 var(--line); position: sticky; top: 0; z-index: 10; }
+.header__inner { display: flex; align-items: center; gap: 2rem; padding: .8rem 0; }
+.brand { display: flex; align-items: center; gap: .7rem; padding-right: 1.5rem; border-right: 2px solid var(--gold-soft); }
+.brand__text { display: flex; flex-direction: column; line-height: 1.1; }
+.brand__name { font-size: 1.5rem; font-weight: 700; color: var(--ink); }
+.brand__name span { color: var(--red); }
+.brand__name--light { color: var(--white); }
+.brand__ar { color: var(--gold); font-weight: 700; font-size: 1.1rem; }
+.nav { display: flex; gap: 1.6rem; flex: 1; }
+.nav__link { font-weight: 500; padding: .4rem 0; border-bottom: 3px solid transparent; }
+.nav__link:hover { color: var(--red); }
+.nav__link.is-active { color: var(--red); border-bottom-color: var(--red); font-weight: 600; }
+
+/* ---------- hero ----------
+   Background: red gradient + pyramid silhouettes (original SVG).
+   To use a photo, put a FREE-licence image in static/img/hero.jpg and add it
+   as the last background layer below. */
+.hero {
+  color: var(--white);
+  background:
+    linear-gradient(90deg, rgba(158, 11, 35, .97) 0%, rgba(200, 16, 46, .88) 45%, rgba(200, 16, 46, .35) 100%),
+    url("../img/pyramids.svg") right bottom / auto 100% no-repeat,
+    linear-gradient(180deg, #F2B66B 0%, #D9822B 100%);
+}
+.hero__inner { padding: 2.5rem 0; }
+.hero--home .hero__inner { padding: 5rem 0 6rem; }
+.hero__title { margin: 0; font-size: 2.8rem; font-weight: 700; }
+.hero__title--xl { font-size: 3.4rem; }
+.hero__ar { margin: .2rem 0 .6rem; color: #F3D27A; font-weight: 800; font-size: 2rem; text-align: left; }
+.hero__ar--xl { font-size: 2.8rem; }
+.hero__lead { margin: 0; font-size: 1.15rem; max-width: 46ch; }
+.hero__actions { display: flex; gap: 1rem; margin-top: 1.8rem; }
+
+/* ---------- page body ---------- */
+.page { padding: 2.5rem 0 3.5rem; }
+.card { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1.5rem; }
+.placeholder { text-align: center; color: var(--gray); border: 2px dashed var(--gold-soft); box-shadow: none; }
+.placeholder h2 { color: var(--ink); margin-top: 0; }
+
+/* ---------- footer ---------- */
+.footer { background: var(--ink); color: #D1D5DB; }
+.footer__inner {
+  display: grid; grid-template-columns: 1.2fr 1fr 1.4fr; gap: 2rem;
+  padding: 2rem 0; align-items: center;
+}
+.footer__brand { display: flex; align-items: center; gap: .8rem; }
+.footer__note { margin: 0; padding-left: 2rem; border-left: 1px solid #374151; }
+.footer__title { color: var(--gold); margin: 0 0 .6rem; font-size: 1.05rem; }
+.footer__links { list-style: none; margin: 0; padding: 0; columns: 2; }
+.footer__links li { margin-bottom: .3rem; }
+.footer__links a:hover { color: var(--gold); }
+
+/* gold lotus border (original SVG pattern) */
+.lotus-border {
+  height: 28px;
+  background: var(--ink) url("../img/lotus.svg") left center / 32px 24px repeat-x;
+  border-top: 2px solid var(--gold);
+  border-bottom: 2px solid var(--gold);
+}
