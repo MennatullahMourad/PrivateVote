@@ -16,6 +16,7 @@ from markupsafe import Markup
 
 from crypto_core import classical, modern
 from crypto_core.registry import ALGORITHMS, CATEGORIES, compare_all
+from voting import Election
 
 app = Flask(__name__)
 
@@ -57,9 +58,21 @@ def inject_globals():
 
 # ------------------------------------------------------------------ pages
 def site_stats():
-    """Numbers for the stats row. They come from the running election and the
-    AI monitor once those modules are connected; until then they are zero."""
-    return {"registered": 0, "votes": 0, "integrity": "—", "suspicious": 0}
+    """Numbers for the stats rows, computed from the running election.
+    Zero / "—" while the voting module is not implemented yet.
+    Suspicious sessions come from the AI monitor once it is connected."""
+    stats = {"registered": 0, "votes": 0, "integrity": "—", "suspicious": 0}
+    election, err = get_election()
+    if err:
+        return stats
+    try:
+        stats["registered"] = len(election.issued_ids)
+        stats["votes"] = len(election.board)
+        ok, _ = election.verify_board()
+        stats["integrity"] = "100%" if ok else "Broken"
+    except (NotImplementedError, AttributeError):
+        pass
+    return stats
 
 
 @app.route("/")
@@ -74,7 +87,7 @@ def lab():
 
 @app.route("/vote")
 def vote():
-    return render_template("vote.html", active="vote")
+    return render_template("vote.html", active="vote", stats=site_stats(), candidates=CANDIDATES)
 
 
 @app.route("/results")
@@ -233,6 +246,145 @@ def api_compare():
         return error("Please enter some text first.")
     rows, err = safe_call(compare_all, text)
     return err or jsonify(ok=True, rows=rows)
+
+
+# ------------------------------------------------------------------ Vote API
+# One demo election per server run. The voting logic lives in voting/election.py;
+# these routes only pass data between the page and that module.
+CANDIDATES = [
+    {"id": "A", "name": "Candidate A", "party": "Unity Party", "img": "candidate-a.png", "color": "#C8102E"},
+    {"id": "B", "name": "Candidate B", "party": "Progress Party", "img": "candidate-b.png", "color": "#2563EB"},
+    {"id": "C", "name": "Candidate C", "party": "Future Party", "img": "candidate-c.png", "color": "#E7B54C"},
+    {"id": "D", "name": "Candidate D", "party": "Hope Party", "img": "candidate-d.png", "color": "#7C3AED"},
+]
+DEMO_VOTER_IDS = [f"2024{n:03d}" for n in range(1, 51)]      # 2024001 … 2024050
+_election = None
+
+
+def get_election(reset=False):
+    """Create the election on first use (so the site still runs while
+    voting/election.py is not implemented). Returns (election, error_response)."""
+    global _election
+    if reset:
+        _election = None
+    if _election is None:
+        try:
+            _election = Election([c["id"] for c in CANDIDATES], DEMO_VOTER_IDS)
+        except NotImplementedError:
+            return None, error(NOT_READY, 501)
+    return _election, None
+
+
+def vote_call(fn, *args):
+    """Like safe_call, for election methods."""
+    election, err = get_election()
+    if err:
+        return None, err
+    return safe_call(getattr(election, fn), *args)
+
+
+@app.get("/api/vote/info")
+def api_vote_info():
+    return jsonify(ok=True, candidates=CANDIDATES, voter_id_example=DEMO_VOTER_IDS[0],
+                   voter_id_range=f"{DEMO_VOTER_IDS[0]}–{DEMO_VOTER_IDS[-1]}")
+
+
+@app.post("/api/vote/register")
+def api_vote_register():
+    voter_id = ((request.get_json(silent=True) or {}).get("voter_id") or "").strip()
+    if not voter_id:
+        return error("Please enter your Voter ID.")
+    ballot, err = vote_call("register_and_get_ballot", voter_id)
+    return err or jsonify(ok=True, ballot=ballot)
+
+
+@app.post("/api/vote/cast")
+def api_vote_cast():
+    data = request.get_json(silent=True) or {}
+    ballot, candidate = data.get("ballot"), data.get("candidate")
+    if not ballot:
+        return error("Get your blind-signed ballot from the Registrar first.")
+    if candidate not in [c["id"] for c in CANDIDATES]:
+        return error("Please choose a candidate.")
+    receipt, err = vote_call("cast_vote", ballot, candidate)
+    return err or jsonify(ok=True, receipt=receipt)
+
+
+@app.get("/api/vote/board")
+def api_vote_board():
+    election, err = get_election()
+    if err:
+        return err
+    try:
+        board = election.board
+        closed = bool(getattr(election, "closed", False))
+    except NotImplementedError:
+        return error(NOT_READY, 501)
+    return jsonify(ok=True, board=board, closed=closed, stats=site_stats())
+
+
+@app.post("/api/vote/close")
+def api_vote_close():
+    _, err = vote_call("close")
+    return err or jsonify(ok=True)
+
+
+@app.post("/api/vote/tally")
+def api_vote_tally():
+    results, err = vote_call("tally")
+    return err or jsonify(ok=True, results=results)
+
+
+@app.post("/api/vote/verify")
+def api_vote_verify():
+    res, err = vote_call("verify_board")
+    if err:
+        return err
+    ok, bad = res
+    return jsonify(ok=True, valid=ok, first_bad_index=bad)
+
+
+@app.post("/api/vote/verify-receipt")
+def api_vote_verify_receipt():
+    receipt = ((request.get_json(silent=True) or {}).get("receipt") or "").strip()
+    if not receipt:
+        return error("Paste your receipt first.")
+    found, err = vote_call("verify_receipt", receipt)
+    return err or jsonify(ok=True, found=found)
+
+
+@app.post("/api/vote/attack")
+def api_vote_attack():
+    """Attacker mode for the live demo. Each attack must be REJECTED or DETECTED
+    by the election; the page shows what happened."""
+    data = request.get_json(silent=True) or {}
+    kind = data.get("type")
+    if kind == "double":
+        if not data.get("ballot"):
+            return error("Cast a vote first, then try to reuse the same ballot.")
+        _, err = vote_call("attack_double_vote", data["ballot"])
+    elif kind == "forge":
+        _, err = vote_call("attack_forge_token")
+    elif kind == "edit":
+        _, err = vote_call("attack_edit_board", int(data.get("index", 0)))
+        if not err:
+            res, err = vote_call("verify_board")
+            if not err:
+                return jsonify(ok=True, blocked=False, detected=not res[0], first_bad_index=res[1])
+    else:
+        return error("Unknown attack.")
+    if err:
+        response, status = err
+        if status == 400:      # ValueError = the system rejected the attack
+            return jsonify(ok=True, blocked=True, reason=response.get_json()["error"])
+        return err
+    return jsonify(ok=True, blocked=False)
+
+
+@app.post("/api/vote/reset")
+def api_vote_reset():
+    _, err = get_election(reset=True)
+    return err or jsonify(ok=True)
 
 
 if __name__ == "__main__":

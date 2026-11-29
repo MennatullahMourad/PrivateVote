@@ -86,22 +86,9 @@
 .feature a .icon { width: 1em; height: 1em; }
 .feature a:hover { text-decoration: underline; }
 
-/* ---------- stats ---------- */
-.stats {
-  margin: 1.9rem 0 1.2rem; display: grid; grid-template-columns: repeat(4, 1fr);
-  background: var(--white); border-radius: 16px; box-shadow: var(--shadow); padding: 1.6rem 1rem;
-}
-.stat { display: flex; align-items: center; justify-content: center; gap: 1.1rem; }
-.stat:not(:last-child) { border-right: 1px solid var(--gold-soft); }
-.stat b { display: block; font-size: 2rem; line-height: 1.1; }
-.stat span { font-size: 1.05rem; }
-.stat__icon { width: 58px; height: 58px; }
-.stat__icon--red { color: var(--red); }
-.stat__icon--green { color: var(--ok); }
-
 @media (max-width: 1000px) {
   .services { grid-template-columns: repeat(3, 1fr); row-gap: 1rem; }
-  .features, .stats { grid-template-columns: 1fr; }
+  .features { grid-template-columns: 1fr; }
   .steps { flex-wrap: wrap; gap: 1rem; }
   .step__arrow { display: none; }
 }

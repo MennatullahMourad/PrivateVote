@@ -14,8 +14,12 @@ Roles (separation of duties — no single party links a voter to a vote):
     Board     : public list of entries; each entry stores
                 chain_hash = SHA-256(previous_chain_hash + entry data).
 
-The web pages call ONLY the public methods below.
+The web pages call ONLY the public methods and properties below.
 Every invalid action raises ValueError with a readable message.
+
+JSON rule: the ballot and the receipt travel through the browser as JSON,
+so every value inside them must be a str (hex or base64), not a big int
+(JavaScript loses precision on large numbers such as RSA signatures).
 """
 
 
@@ -26,7 +30,8 @@ class Election:
 
     # ---- voter flow ----
     def register_and_get_ballot(self, voter_id):
-        """Blind-signature flow. Returns a ballot token (dict) for the voter.
+        """Blind-signature flow. Returns the voter's ballot: a dict of str values
+        (e.g. {"token": hex, "signature": hex}). The Registrar never sees "token".
         ValueError if the ID is not eligible or already received a ballot."""
         raise NotImplementedError
 
@@ -53,6 +58,16 @@ class Election:
 
     # ---- data for the pages ----
     @property
+    def closed(self):
+        """True after close()."""
+        raise NotImplementedError
+
+    @property
+    def issued_ids(self):
+        """Set of voter IDs that already received a ballot (for the stats row)."""
+        raise NotImplementedError
+
+    @property
     def board(self):
         """List of public entries: dicts with index, token_id, chain_hash."""
         raise NotImplementedError
@@ -65,13 +80,14 @@ class Election:
 
     # ---- attacker mode (for the live demo) ----
     def attack_double_vote(self, ballot):
-        """Try to reuse a used token. Must be rejected."""
+        """Try to reuse a used token. Must be rejected: raise ValueError with the reason."""
         raise NotImplementedError
 
     def attack_forge_token(self):
-        """Try to vote with a token not signed by the Registrar. Must be rejected."""
+        """Try to vote with a token not signed by the Registrar.
+        Must be rejected: raise ValueError with the reason."""
         raise NotImplementedError
 
     def attack_edit_board(self, index):
-        """Change one stored entry. verify_board() must then report it."""
+        """Change one stored entry (no exception). verify_board() must then report it."""
         raise NotImplementedError
