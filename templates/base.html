@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-  <link rel="icon" href="{{ url_for('static', filename='img/logo.svg') }}">
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
   {% block head %}{% endblock %}
 </head>
 <body>
@@ -17,7 +17,7 @@
   <div class="topbar">
     <div class="container topbar__inner">
       <span class="topbar__tag">
-        <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="20" height="20">
+        <img src="{{ url_for('static', filename='img/favicon.png') }}" alt="" width="20" height="20">
         Secure · Private · Verifiable
       </span>
     </div>
@@ -27,7 +27,7 @@
   <header class="header">
     <div class="container header__inner">
       <a class="brand" href="{{ url_for('home') }}">
-        <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="PrivateVote logo" width="62" height="62">
+        <img src="{{ url_for('static', filename='img/logo.png') }}" alt="PrivateVote logo" width="62" height="62">
         <span class="brand__text">
           <span class="brand__name">Private<span>Vote</span></span>
           <span class="brand__ar" lang="ar" dir="rtl">صوتك سرّك</span>
@@ -69,7 +69,7 @@
   <footer class="footer">
     <div class="container footer__inner">
       <div class="footer__brand">
-        <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="80" height="80">
+        <img src="{{ url_for('static', filename='img/logo.png') }}" alt="" width="80" height="80">
         <div>
           <div class="brand__name brand__name--light">PrivateVote</div>
           <div class="brand__ar" lang="ar" dir="rtl">صوتك سرّك</div>
