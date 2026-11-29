@@ -1,11 +1,71 @@
 {% extends "base.html" %}
 {% block title %}Results Board{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/vote.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/results.css') }}">
+{% endblock %}
 {% block hero_title %}Results Board{% endblock %}
 {% block hero_ar %}لوحة النتائج{% endblock %}
-{% block hero_lead %}Every ballot on a public, tamper-evident board.{% endblock %}
+{% block hero_lead %}Every ballot on a public, tamper-evident ledger. Anyone can verify and recount.{% endblock %}
+
 {% block content %}
-<div class="card placeholder">
-  <h2>Coming next</h2>
-  <p>This page is built in a later step.</p>
+<div class="results-grid">
+
+  <!-- ============ full public ledger ============ -->
+  <section class="vcard">
+    <h2 class="vcard__head">{{ icon('megaphone') }} Public Bulletin Board
+      <span class="chain-badge" id="chainBadge">Not verified</span>
+    </h2>
+    <div class="vcard__body">
+      <h3 class="vcard__sub">Each entry is linked to the previous one: chain_hash = SHA-256(previous hash + entry)</h3>
+      <div class="ledger ledger--tall">
+        <table class="ledger__table">
+          <thead><tr><th>#</th><th>Token</th><th>Previous Hash</th><th>Chain Hash</th></tr></thead>
+          <tbody id="board"><tr><td colspan="4" class="empty">No votes yet.</td></tr></tbody>
+        </table>
+      </div>
+      <div class="board-actions board-actions--2">
+        <button type="button" class="vbtn vbtn--red" id="verifyBtn">{{ icon('check') }} Verify Chain</button>
+        <button type="button" class="vbtn vbtn--line-red" id="refreshBtn">{{ icon('activity') }} Refresh</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="results-side">
+    <!-- ============ receipt check ============ -->
+    <section class="vcard">
+      <h2 class="vcard__head">{{ icon('solid-shield-check') }} Check Your Receipt</h2>
+      <div class="vcard__body">
+        <p class="hint-text">Paste the receipt you got after voting to confirm your vote is on the board.</p>
+        <label class="idfield">
+          {{ icon('id-card') }}
+          <input id="receipt" type="text" autocomplete="off" placeholder="Receipt (e.g. PV-1A2B3C4)" aria-label="Receipt">
+        </label>
+        <button type="button" class="vbtn vbtn--red vbtn--block" id="receiptBtn">{{ icon('scan-search') }} Check Receipt</button>
+        <p class="receipt-result" id="receiptResult" hidden></p>
+      </div>
+    </section>
+
+    <!-- ============ results ============ -->
+    <section class="vcard">
+      <h2 class="vcard__head">{{ icon('chart-column') }} Election Results</h2>
+      <div class="vcard__body">
+        <p class="hint-text" id="stateText">Results are sealed until the election is closed.</p>
+        <div class="board-actions board-actions--2">
+          <button type="button" class="vbtn vbtn--line-red" id="closeBtn">{{ icon('lock') }} Close Election</button>
+          <button type="button" class="vbtn vbtn--red" id="tallyBtn">{{ icon('chart-column') }} Tally</button>
+        </div>
+        <div class="tally" id="tally"></div>
+      </div>
+    </section>
+  </div>
 </div>
+
+<div class="vote-stats">{% include "partials/stats.html" %}</div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+{% endblock %}
+
+{% block scripts %}
+<script>window.CANDIDATES = {{ candidates|tojson }};</script>
+<script src="{{ url_for('static', filename='js/results.js') }}"></script>
 {% endblock %}
