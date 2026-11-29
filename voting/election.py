@@ -22,11 +22,52 @@ so every value inside them must be a str (hex or base64), not a big int
 (JavaScript loses precision on large numbers such as RSA signatures).
 """
 
+import hashlib
+import math
+import secrets
+import time
+
+from Crypto.PublicKey import RSA
+
+from crypto_core import modern
+
+GENESIS_HASH = "0" * 64      # "previous hash" of the first board entry
+
+
+def _token_number(token_hex):
+    """The number the Registrar signs: m = SHA-256(token) as an integer."""
+    return int.from_bytes(hashlib.sha256(bytes.fromhex(token_hex)).digest(), "big")
+
+
+def _token_id(token_hex):
+    """Public ID of a token (shown on the board and used as the receipt)."""
+    return hashlib.sha256(("id:" + token_hex).encode()).hexdigest()
+
 
 class Election:
     def __init__(self, candidates, eligible_ids):
         """candidates: list[str]; eligible_ids: list[str] of registered voter IDs."""
-        raise NotImplementedError
+        if not candidates:
+            raise ValueError("The election needs at least one candidate.")
+        if not eligible_ids:
+            raise ValueError("The election needs at least one eligible voter.")
+        self._candidates = list(candidates)
+        self._eligible = set(eligible_ids)
+        self._issued = set()          # voter IDs that already got a ballot
+        self._used_tokens = set()     # token IDs that already voted
+        self._entries = []            # board entries (with the sealed ballots)
+        self._log = []                # activity log for the AI monitor
+        self._closed = False
+
+        # Registrar key: signs blinded tokens.
+        reg_private, _ = modern.rsa_generate(2048)
+        self._reg_key = RSA.import_key(reg_private)
+        # Tallier key pair: wraps / unwraps the AES key of each ballot.
+        self._tallier_private, self._tallier_public = modern.rsa_generate(2048)
+
+    def _record(self, session, action, success):
+        self._log.append({"time": time.time(), "session": session,
+                          "device": "web-demo", "action": action, "success": success})
 
     # ---- voter flow ----
     def register_and_get_ballot(self, voter_id):
@@ -42,7 +83,7 @@ class Election:
 
     # ---- after voting ----
     def close(self):
-        raise NotImplementedError
+        self._closed = True
 
     def tally(self):
         """Only after close(). Returns {candidate: count}."""
@@ -60,23 +101,24 @@ class Election:
     @property
     def closed(self):
         """True after close()."""
-        raise NotImplementedError
+        return self._closed
 
     @property
     def issued_ids(self):
         """Set of voter IDs that already received a ballot (for the stats row)."""
-        raise NotImplementedError
+        return set(self._issued)
 
     @property
     def board(self):
         """List of public entries: dicts with index, token_id, chain_hash."""
-        raise NotImplementedError
+        return [{"index": e["index"], "token_id": e["token_id"], "chain_hash": e["chain_hash"]}
+                for e in self._entries]
 
     @property
     def activity_log(self):
         """List of events (input to ai_monitor): dicts with time, session, device,
         action, success."""
-        raise NotImplementedError
+        return [dict(e) for e in self._log]
 
     # ---- attacker mode (for the live demo) ----
     def attack_double_vote(self, ballot):
