@@ -222,13 +222,25 @@ class Election:
     # ---- attacker mode (for the live demo) ----
     def attack_double_vote(self, ballot):
         """Try to reuse a used token. Must be rejected: raise ValueError with the reason."""
-        raise NotImplementedError
+        token = str((ballot or {}).get("token", "")) if isinstance(ballot, dict) else ""
+        try:
+            used = _token_id(token) in self._used_tokens
+        except ValueError:
+            used = False
+        if not used:
+            raise ValueError("This ballot has not voted yet, so there is nothing to reuse.")
+        self.cast_vote(ballot, self._candidates[0])        # raises: already used
 
     def attack_forge_token(self):
         """Try to vote with a token not signed by the Registrar.
         Must be rejected: raise ValueError with the reason."""
-        raise NotImplementedError
+        fake = {"token": secrets.token_hex(32),
+                "signature": format(secrets.randbelow(self._reg_key.n), "x")}
+        self.cast_vote(fake, self._candidates[0])          # raises: bad signature
 
     def attack_edit_board(self, index):
         """Change one stored entry (no exception). verify_board() must then report it."""
-        raise NotImplementedError
+        if not 0 <= index < len(self._entries):
+            raise ValueError("There is no board entry with this index.")
+        entry = self._entries[index]
+        entry["sealed_vote"] = modern.aes_encrypt(self._candidates[-1], secrets.token_hex(16))
