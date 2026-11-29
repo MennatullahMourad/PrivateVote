@@ -19,8 +19,11 @@ import base64
 import hashlib
 import hmac
 
-from Crypto.Cipher import AES, DES, DES3
+from Crypto.Cipher import AES, DES, DES3, PKCS1_OAEP
+from Crypto.Hash import SHA256
+from Crypto.PublicKey import RSA
 from Crypto.Random import get_random_bytes
+from Crypto.Signature import pss
 from Crypto.Util.Padding import pad, unpad
 
 
@@ -96,28 +99,71 @@ def aes_decrypt(text, key):  return symmetric_decrypt("AES", text, key)
 
 
 # ---------------- RSA ----------------
+def _load_key(pem, need_private=False):
+    try:
+        key = RSA.import_key(pem)
+    except (ValueError, IndexError, TypeError):
+        raise ValueError("Invalid RSA key. Paste a full PEM key.")
+    if need_private and not key.has_private():
+        raise ValueError("This operation needs the private key, not the public key.")
+    return key
+
+
 def rsa_generate(bits=2048):
     """Returns (private_pem, public_pem) as strings."""
-    raise NotImplementedError
+    if bits < 2048:
+        raise ValueError("RSA key size must be at least 2048 bits.")
+    key = RSA.generate(bits)
+    private_pem = key.export_key().decode("ascii")
+    public_pem = key.publickey().export_key().decode("ascii")
+    return private_pem, public_pem
 
 
 def rsa_encrypt(text, public_pem):
     """ValueError if the message is too long for the key."""
-    raise NotImplementedError
+    if not text:
+        raise ValueError("Text must not be empty.")
+    key = _load_key(public_pem)
+    data = text.encode("utf-8")
+    # OAEP limit: key bytes - 2 * hash bytes - 2
+    limit = key.size_in_bytes() - 2 * SHA256.digest_size - 2
+    if len(data) > limit:
+        raise ValueError(f"Message is too long for RSA (maximum {limit} bytes).")
+    token = PKCS1_OAEP.new(key, hashAlgo=SHA256).encrypt(data)
+    return base64.b64encode(token).decode("ascii")
 
 
 def rsa_decrypt(token, private_pem):
     """IntegrityError if the key is wrong or the token was modified."""
-    raise NotImplementedError
+    if not token:
+        raise ValueError("Ciphertext must not be empty.")
+    key = _load_key(private_pem, need_private=True)
+    try:
+        raw = base64.b64decode(token, validate=True)
+        data = PKCS1_OAEP.new(key, hashAlgo=SHA256).decrypt(raw)
+    except ValueError:
+        raise IntegrityError("Wrong private key or the ciphertext was modified.")
+    return data.decode("utf-8")
 
 
 def rsa_sign(text, private_pem):
-    raise NotImplementedError
+    if not text:
+        raise ValueError("Text must not be empty.")
+    key = _load_key(private_pem, need_private=True)
+    digest = SHA256.new(text.encode("utf-8"))
+    return base64.b64encode(pss.new(key).sign(digest)).decode("ascii")
 
 
 def rsa_verify(text, signature_b64, public_pem):
     """Returns True / False (never raises for a bad signature)."""
-    raise NotImplementedError
+    key = _load_key(public_pem)
+    digest = SHA256.new(text.encode("utf-8"))
+    try:
+        signature = base64.b64decode(signature_b64, validate=True)
+        pss.new(key).verify(digest, signature)
+        return True
+    except (ValueError, TypeError):
+        return False
 
 
 # ---------------- hashing ----------------
