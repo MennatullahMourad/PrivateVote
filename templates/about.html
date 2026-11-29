@@ -1,11 +1,95 @@
 {% extends "base.html" %}
-{% block title %}About PrivateVote{% endblock %}
+{% block title %}About{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/about.css') }}">
+{% endblock %}
 {% block hero_title %}About PrivateVote{% endblock %}
 {% block hero_ar %}عن المشروع{% endblock %}
-{% block hero_lead %}How the system protects eligibility, secrecy and integrity.{% endblock %}
+{% block hero_lead %}How the system knows who may vote, but never how they voted.{% endblock %}
+
 {% block content %}
-<div class="card placeholder">
-  <h2>Coming next</h2>
-  <p>This page is built in a later step.</p>
+<!-- ============ the problem ============ -->
+<section class="intro">
+  <img src="{{ url_for('static', filename='img/logo.png') }}" alt="" width="110" height="110">
+  <div>
+    <h2>The problem</h2>
+    <p>An electronic election must check that every voter is <b>eligible</b> and votes <b>only once</b>,
+       yet it must <b>never</b> be able to link a voter to their choice, and nobody must be able to
+       change the results unnoticed. PrivateVote solves this by splitting the work between two
+       independent authorities and using the algorithms from our Computer Security &amp; Cryptography course.</p>
+  </div>
+</section>
+
+<!-- ============ security properties ============ -->
+<h2 class="section-title"><span>How each requirement is met</span></h2>
+<div class="props">
+  {% for ic, title, how, algo in [
+      ("users", "Voter eligibility", "The Registrar checks the voter ID against the list of eligible voters before signing a ballot.", "RSA digital signature"),
+      ("solid-ballot", "One vote per voter", "Each ID gets one signed ballot; each ballot token is accepted only once.", "RSA signature + used-token list"),
+      ("lock", "Ballot secrecy", "Blind signature: the Registrar signs the ballot without seeing it. The vote stays sealed until the election closes.", "RSA blind signature, AES + RSA key wrap"),
+      ("solid-shield-check", "Tamper-evident results", "Every vote is posted on a public board; each entry's hash includes the previous one, so any change breaks the chain.", "SHA-256 hash chain"),
+      ("scan-search", "Verifiability", "Voters check their receipt on the board, and anyone can recount the published ballots.", "Receipts + public board"),
+      ("brain-circuit", "Fraud monitoring", "Unusual voting sessions (bursts, bots, ballot stuffing, failed signatures) are flagged for review.", "Isolation Forest (AI)"),
+  ] %}
+  <article class="prop">
+    <span class="prop__icon">{{ icon(ic) }}</span>
+    <h3>{{ title }}</h3>
+    <p>{{ how }}</p>
+    <span class="prop__algo">{{ algo }}</span>
+  </article>
+  {% endfor %}
 </div>
+
+<!-- ============ flow ============ -->
+<h2 class="section-title"><span>The voting flow</span></h2>
+<ol class="flow">
+  <li><b>Register.</b> The voter enters their ID. The Registrar confirms they are eligible and have not voted.</li>
+  <li><b>Blind-sign.</b> The voter's browser hides (blinds) a random token: m′ = m · rᵉ mod n. The Registrar signs it: s′ = m′ᵈ mod n.</li>
+  <li><b>Unblind.</b> The voter removes the blinding: s = s′ · r⁻¹ mod n, a valid signature on a token the Registrar never saw.</li>
+  <li><b>Cast.</b> The vote is encrypted with AES; the AES key is encrypted with the Tallier's RSA public key. The Tallier checks the signature and that the token is unused.</li>
+  <li><b>Close &amp; tally.</b> Only after the election closes are the ballots decrypted and counted.</li>
+  <li><b>Verify.</b> Anyone recomputes the SHA-256 hash chain; voters check their receipts.</li>
+</ol>
+
+<!-- ============ algorithms + AI ============ -->
+<div class="two">
+  <section class="box">
+    <h2>{{ icon('key-round') }} Algorithms in the Crypto Lab</h2>
+    <dl class="algos">
+      <dt>Classical</dt><dd>Caesar, Affine, Monoalphabetic, Playfair, Hill, Vigenère, Autokey, One-Time Pad, Rail Fence, Row Transposition</dd>
+      <dt>Modern symmetric</dt><dd>DES, 3DES, AES (key from PBKDF2, CBC mode, HMAC to detect changes)</dd>
+      <dt>Public key</dt><dd>RSA-2048 (OAEP encryption, SHA-256 signatures)</dd>
+      <dt>Hashing</dt><dd>SHA-256, HMAC-SHA256</dd>
+    </dl>
+    <a class="box__link" href="{{ url_for('lab') }}">Open the Crypto Lab {{ icon('arrow-right') }}</a>
+  </section>
+  <section class="box">
+    <h2>{{ icon('brain-circuit') }} The AI monitor</h2>
+    <p>Each voting session is described by five numbers (attempts per minute, failed signatures, invalid IDs,
+       ballots per device, time between actions). An <b>Isolation Forest</b> learns what normal sessions look like
+       and scores new ones; a simple rule-based baseline is shown for comparison.</p>
+    <p class="note">The training and test data are <b>simulated</b>, because no public dataset of voting sessions
+       exists. The metrics on the AI Monitor page are measured on a held-out simulated test set; real-world
+       performance is unknown.</p>
+    <a class="box__link" href="{{ url_for('ai') }}">Open the AI Monitor {{ icon('arrow-right') }}</a>
+  </section>
+</div>
+
+<!-- ============ limitations ============ -->
+<section class="box box--warn">
+  <h2>{{ icon('info') }} Limitations</h2>
+  <ul>
+    <li>This is an educational simulation running on one machine. Real anonymity also needs an anonymous network channel, otherwise timing or IP addresses could link a voter to a ballot.</li>
+    <li>It does not protect against coercion or vote buying: a voter can show their receipt to someone else.</li>
+    <li>The classical ciphers are included to show how cryptography evolved; they are not secure today. DES is also too weak for real use.</li>
+    <li>The AI monitor only flags sessions for review; it does not block anyone, and it can raise false alarms.</li>
+  </ul>
+</section>
+
+<!-- ============ team ============ -->
+<section class="team">
+  <h2 class="section-title"><span>Team</span></h2>
+  <p>Menna · Shaimaa · Mariam</p>
+  <p class="small">Computer Security &amp; Cryptography · Delta University for Science and Technology · 2026</p>
+</section>
 {% endblock %}

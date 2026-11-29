@@ -1,11 +1,112 @@
 {% extends "base.html" %}
 {% block title %}AI Monitor{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/ai.css') }}">
+{% endblock %}
 {% block hero_title %}AI Monitor{% endblock %}
 {% block hero_ar %}مراقبة ذكية .. لانتخابات أكثر أمانًا{% endblock %}
-{% block hero_lead %}Detect suspicious voting activity with anomaly detection (Isolation Forest).{% endblock %}
+{% block hero_lead %}Detect suspicious activities and prevent election fraud using Isolation Forest.{% endblock %}
+
 {% block content %}
-<div class="card placeholder">
-  <h2>Coming next</h2>
-  <p>This page is built in a later step.</p>
+<div class="ai-grid">
+
+  <!-- ============ left column: control + performance ============ -->
+  <div class="ai-col">
+    <section class="acard">
+      <h2 class="acard__head">{{ icon('brain-circuit') }} Model Control</h2>
+      <div class="acard__body">
+        <div class="model-row">
+          <label for="model">Model</label>
+          <select id="model" class="ai-select">
+            {% for key, cls in models.items() %}<option value="{{ key }}">{{ cls.name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="ctrl-btns">
+          <button type="button" class="abtn abtn--red" id="simBtn">{{ icon('play') }} Simulate Traffic</button>
+          <button type="button" class="abtn abtn--line" id="scanBtn">{{ icon('scan-search') }} Scan Activity</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="acard acard--sand">
+      <h2 class="acard__head acard__head--plain">{{ icon('chart-column-big') }} Model Performance</h2>
+      <div class="perf">
+        <div><span>Precision</span><b id="mPrecision">—</b></div>
+        <div><span>Recall</span><b id="mRecall">—</b></div>
+        <div><span>F1 Score</span><b id="mF1">—</b></div>
+      </div>
+      <p class="perf__note" id="perfNote">Held-out simulated test set.</p>
+    </section>
+  </div>
+
+  <!-- ============ middle: recent sessions ============ -->
+  <section class="acard">
+    <h2 class="acard__head">{{ icon('list') }} Recent Sessions</h2>
+    <div class="acard__body acard__body--table">
+      <table class="atable">
+        <thead><tr><th>#</th><th>Session ID</th><th>Device</th><th>Anomaly Score</th><th>Verdict</th><th>Reason</th><th>Time</th></tr></thead>
+        <tbody id="sessions"><tr><td colspan="7" class="empty">Press <b>Simulate Traffic</b>, then <b>Scan Activity</b>.</td></tr></tbody>
+      </table>
+      <div class="table-foot">
+        <span id="sessCount">Showing 0 sessions</span>
+        <button type="button" class="abtn abtn--line abtn--sm" id="viewAll">View All {{ icon('chevron-right') }}</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ right: overview chart ============ -->
+  <section class="acard">
+    <h2 class="acard__head">{{ icon('activity') }} Anomaly Detection Overview</h2>
+    <div class="acard__body">
+      <div class="legend"><span class="lg lg--red"></span>Anomalies <span class="lg lg--gold"></span>Normal Sessions</div>
+      <svg id="chart" class="chart" viewBox="0 0 420 230" role="img" aria-label="Anomalies and normal sessions over time"></svg>
+    </div>
+  </section>
+
+  <!-- ============ bottom row ============ -->
+  <section class="acard">
+    <h2 class="acard__head">{{ icon('shield-check') }} Activity Scanner</h2>
+    <div class="acard__body scanner">
+      <img src="{{ url_for('static', filename='img/ai/scanner.png') }}" alt="">
+      <ul class="checks" id="checks">
+        <li data-step="0">Scanning for anomalies...</li>
+        <li data-step="1">Analyzing patterns...</li>
+        <li data-step="2">Checking for attacks...</li>
+      </ul>
+      <div class="progress"><i id="progress"></i></div>
+      <p class="scan-msg" id="scanMsg">Waiting for a scan.</p>
+    </div>
+  </section>
+
+  <section class="acard">
+    <h2 class="acard__head">{{ icon('solid-alert') }} Detected Threats</h2>
+    <div class="acard__body acard__body--table">
+      <table class="atable">
+        <thead><tr><th>#</th><th>Type</th><th>Details</th><th>Severity</th><th>Status</th></tr></thead>
+        <tbody id="threats"><tr><td colspan="5" class="empty">No scan yet.</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="acard acard--sand">
+    <h2 class="acard__head acard__head--plain">{{ icon('shield') }} Security Status</h2>
+    <div class="status-box">
+      <div class="status-main" id="statusMain">
+        {{ icon('solid-shield-check', 'status-icon') }}
+        <div><b id="statusTitle">Not scanned</b><span id="statusText">Run a scan to check the activity.</span></div>
+      </div>
+      <img class="status-lotus" src="{{ url_for('static', filename='img/lotus-big.svg') }}" alt="">
+      <div class="status-stats">
+        <div>{{ icon('chart-column-big') }}<b id="sTotal">—</b><span>Total Sessions</span></div>
+        <div>{{ icon('solid-alert') }}<b id="sFlagged">—</b><span>Flagged</span></div>
+        <div>{{ icon('clock') }}<b id="sTime">—</b><span>Scan Time</span></div>
+      </div>
+    </div>
+  </section>
 </div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/ai.js') }}"></script>
 {% endblock %}
