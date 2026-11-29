@@ -1,0 +1,7 @@
+<!-- live stats (real numbers from the system, not sample data) -->
+<div class="stats" id="stats">
+  <div class="stat">{{ icon('solid-users', "stat__icon stat__icon--red") }}<div><b data-stat="registered">{{ "{:,}".format(stats.registered) }}</b><span>Registered Voters</span></div></div>
+  <div class="stat">{{ icon('solid-ballot', "stat__icon stat__icon--red") }}<div><b data-stat="votes">{{ "{:,}".format(stats.votes) }}</b><span>Votes Cast</span></div></div>
+  <div class="stat">{{ icon('solid-shield-check', "stat__icon stat__icon--green") }}<div><b data-stat="integrity">{{ stats.integrity }}</b><span>Chain Integrity</span></div></div>
+  <div class="stat">{{ icon('solid-alert', "stat__icon stat__icon--red") }}<div><b data-stat="suspicious">{{ stats.suspicious }}</b><span>Suspicious Sessions</span></div></div>
+</div>
