@@ -1,21 +1,86 @@
 {% extends "base.html" %}
 {% block title %}Home{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+{% endblock %}
+
 {% block hero %}
-<section class="hero hero--home">
-  <div class="container hero__inner">
-    <h1 class="hero__title hero__title--xl">Your Vote. Your Secret.</h1>
-    <p class="hero__ar hero__ar--xl" lang="ar" dir="rtl">صوتك.. سرّك</p>
-    <p class="hero__lead">Protecting every ballot with modern cryptography.</p>
-    <div class="hero__actions">
-      <a class="btn btn--primary" href="{{ url_for('vote') }}">Cast Your Vote ›</a>
-      <a class="btn btn--ghost" href="{{ url_for('lab') }}">Explore Crypto Lab ›</a>
+<section class="home-hero">
+  <img class="hero__lotus home-hero__lotus" src="{{ url_for('static', filename='img/lotus-big.svg') }}" alt="">
+  <div class="container home-hero__inner">
+    <h1 class="home-hero__title">Your Vote. Your Secret.</h1>
+    <p class="home-hero__ar" lang="ar" dir="rtl">صوتك.. سرّك</p>
+    <p class="home-hero__lead">Protecting every ballot with modern cryptography.</p>
+    <div class="home-hero__actions">
+      <a class="btn btn--primary btn--lg" href="{{ url_for('vote') }}">Cast Your Vote {{ icon('chevron-right') }}</a>
+      <a class="btn btn--ghost btn--lg" href="{{ url_for('lab') }}">Explore Crypto Lab {{ icon('chevron-right') }}</a>
     </div>
   </div>
 </section>
 {% endblock %}
-{% block content %}
-<div class="card placeholder">
-  <h2>Coming next</h2>
-  <p>Home sections (services, how it works, features, live stats) are built in a later step.</p>
+
+{% block page %}
+<!-- services strip (overlaps the hero) -->
+<div class="container">
+  <div class="services">
+    {% for ic, label in [("users", "Voter<br>Registration"), ("shield-check", "Blind Signature"),
+                         ("vote", "Encrypted<br>Ballot"), ("message-square-text", "Public Bulletin<br>Board"),
+                         ("chart-column-increasing", "Results &amp; Tally"), ("shield-chart", "AI Fraud<br>Monitor")] %}
+      <div class="service">{{ icon(ic) }}<span>{{ label|safe }}</span></div>
+    {% endfor %}
+  </div>
 </div>
+
+<!-- red band -->
+<section class="band">
+  <img class="band__lotus band__lotus--l" src="{{ url_for('static', filename='img/lotus-big.svg') }}" alt="">
+  <div class="container band__inner">
+    <p>Every ballot is encrypted, signed and verifiable</p>
+    <a class="btn btn--outline-light" href="#how">How it works {{ icon('chevron-right') }}</a>
+  </div>
+  <img class="band__lotus band__lotus--r" src="{{ url_for('static', filename='img/lotus-big.svg') }}" alt="">
+</section>
+
+<!-- how it works -->
+<section class="how" id="how">
+  <div class="container">
+    <img class="how__lotus" src="{{ url_for('static', filename='img/lotus-big.svg') }}" alt="">
+    <h2 class="section-title"><span>How PrivateVote protects your vote</span></h2>
+    <ol class="steps">
+      {% for ic, label in [("solid-user", "Register"), ("solid-pen", "Blind-sign"), ("solid-ballot", "Cast"),
+                           ("solid-lock", "Close"), ("solid-bars", "Tally"), ("solid-shield-check", "Verify")] %}
+        <li class="step">
+          <span class="step__num">{{ loop.index }}</span>
+          {{ icon(ic, "step__icon") }}
+          <span class="step__label">{{ label }}</span>
+        </li>
+        {% if not loop.last %}<li class="step__arrow" aria-hidden="true">{{ icon('arrow-right') }}</li>{% endif %}
+      {% endfor %}
+    </ol>
+
+    <!-- feature cards -->
+    <div class="features">
+      {% for img, ic, title, text, link, endpoint in [
+          ("card-crypto.jpg", "cpu", "Crypto Lab", "16 algorithms: Caesar to AES &amp; RSA", "Explore Lab", "lab"),
+          ("card-vote.jpg", "vote", "Secure Voting", "End-to-end encrypted voting process", "Learn More", "vote"),
+          ("card-ai.jpg", "bot", "AI Activity Monitor", "Detect suspicious behavior with AI", "Discover More", "ai")] %}
+        <article class="feature">
+          <div class="feature__img" style="background-image:url('{{ url_for('static', filename='img/home/' ~ img) }}')"></div>
+          <span class="feature__badge">{{ icon(ic) }}</span>
+          <h3>{{ title }}</h3>
+          <p>{{ text|safe }}</p>
+          <a href="{{ url_for(endpoint) }}">{{ link }} {{ icon('arrow-right') }}</a>
+        </article>
+      {% endfor %}
+    </div>
+
+    <!-- live stats (real numbers from the system, not sample data) -->
+    <div class="stats">
+      <div class="stat">{{ icon('solid-users', "stat__icon stat__icon--red") }}<div><b>{{ "{:,}".format(stats.registered) }}</b><span>Registered Voters</span></div></div>
+      <div class="stat">{{ icon('solid-ballot', "stat__icon stat__icon--red") }}<div><b>{{ "{:,}".format(stats.votes) }}</b><span>Votes Cast</span></div></div>
+      <div class="stat">{{ icon('solid-shield-check', "stat__icon stat__icon--green") }}<div><b>{{ stats.integrity }}</b><span>Chain Integrity</span></div></div>
+      <div class="stat">{{ icon('solid-alert', "stat__icon stat__icon--red") }}<div><b>{{ stats.suspicious }}</b><span>Suspicious Sessions</span></div></div>
+    </div>
+  </div>
+</section>
 {% endblock %}
