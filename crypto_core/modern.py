@@ -168,16 +168,29 @@ def rsa_verify(text, signature_b64, public_pem):
 
 # ---------------- hashing ----------------
 def sha256_hex(text):
-    raise NotImplementedError
+    if not text:
+        raise ValueError("Text must not be empty.")
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
 def hmac_sha256_hex(text, key):
-    raise NotImplementedError
+    if not text:
+        raise ValueError("Text must not be empty.")
+    if not key:
+        raise ValueError("Key must not be empty.")
+    return hmac.new(key.encode("utf-8"), text.encode("utf-8"), hashlib.sha256).hexdigest()
+
+
+def _matches(actual_hex, expected_hex):
+    expected = (expected_hex or "").strip().lower()
+    if len(expected) != 64 or any(c not in "0123456789abcdef" for c in expected):
+        raise ValueError("Expected value must be 64 hexadecimal characters.")
+    return hmac.compare_digest(actual_hex, expected)
 
 
 def verify_hash(text, expected_hex):
-    raise NotImplementedError
+    return _matches(sha256_hex(text), expected_hex)
 
 
 def verify_hmac(text, key, expected_hex):
-    raise NotImplementedError
+    return _matches(hmac_sha256_hex(text, key), expected_hex)
