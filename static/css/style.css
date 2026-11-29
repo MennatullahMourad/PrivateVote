@@ -96,8 +96,8 @@ a { color: inherit; text-decoration: none; }
 .page {
   flex: 1; padding: 1.4rem 0 2.2rem;
   background:
-    url("../img/papyrus.png") left top / 56px auto repeat-y,
-    url("../img/papyrus-r.png") right top / 56px auto repeat-y,
+    url("../img/papyrus.png") left top / 64px auto repeat-y,
+    url("../img/papyrus-r.png") right top / 64px auto repeat-y,
     var(--sand);
 }
 .card { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1.5rem; }
@@ -107,8 +107,8 @@ a { color: inherit; text-decoration: none; }
 /* ---------- footer ---------- */
 .footer { position: relative; color: #D1D5DB; background: linear-gradient(90deg, var(--ink) 0%, var(--ink) 58%, #2a2421 82%, #3d2c1d 100%); }
 .footer::after { /* gold skyline on the right */
-  content: ""; position: absolute; right: 0; bottom: 44px; width: 450px; height: 177px;
-  background: url("../img/skyline.png") right bottom / contain no-repeat; opacity: .9; pointer-events: none;
+  content: ""; position: absolute; right: 0; bottom: 44px; width: 380px; height: 150px;
+  background: url("../img/skyline.png") right bottom / contain no-repeat; opacity: .75; pointer-events: none;
   -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 35%);
           mask-image: linear-gradient(90deg, transparent 0%, #000 35%);
 }
