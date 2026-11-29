@@ -69,12 +69,54 @@ class Election:
         self._log.append({"time": time.time(), "session": session,
                           "device": "web-demo", "action": action, "success": success})
 
+    # ---- Registrar ----
+    def _registrar_sign(self, voter_id, blinded):
+        """Sees only the voter ID and the BLINDED number, never the token."""
+        if voter_id not in self._eligible:
+            raise ValueError("This Voter ID is not on the list of eligible voters.")
+        if voter_id in self._issued:
+            raise ValueError("This Voter ID has already received a ballot.")
+        self._issued.add(voter_id)
+        return pow(blinded, self._reg_key.d, self._reg_key.n)        # s' = m'^d mod n
+
+    def _signature_ok(self, token_hex, signature_hex):
+        """Anyone with the Registrar's PUBLIC key can check: s^e mod n == m."""
+        try:
+            s = int(signature_hex, 16)
+            m = _token_number(token_hex)
+        except (TypeError, ValueError):
+            return False
+        n, e = self._reg_key.n, self._reg_key.e
+        return 0 < s < n and pow(s, e, n) == m
+
     # ---- voter flow ----
     def register_and_get_ballot(self, voter_id):
         """Blind-signature flow. Returns the voter's ballot: a dict of str values
         (e.g. {"token": hex, "signature": hex}). The Registrar never sees "token".
         ValueError if the ID is not eligible or already received a ballot."""
-        raise NotImplementedError
+        voter_id = str(voter_id).strip()
+        session = "reg-" + hashlib.sha256(voter_id.encode()).hexdigest()[:10]
+        n, e = self._reg_key.n, self._reg_key.e
+
+        # Voter side: random token, then blind it.
+        token = secrets.token_hex(32)
+        m = _token_number(token)
+        while True:
+            r = secrets.randbelow(n - 2) + 2
+            if math.gcd(r, n) == 1:
+                break
+        blinded = (m * pow(r, e, n)) % n                              # m' = m * r^e mod n
+
+        try:
+            blind_sig = self._registrar_sign(voter_id, blinded)
+        except ValueError:
+            self._record(session, "register", False)
+            raise
+        self._record(session, "register", True)
+
+        # Voter side: unblind.
+        signature = (blind_sig * pow(r, -1, n)) % n                   # s = s' * r^-1 mod n
+        return {"token": token, "signature": format(signature, "x")}
 
     def cast_vote(self, ballot, candidate):
         """Returns a receipt string. ValueError if the token was already used,
