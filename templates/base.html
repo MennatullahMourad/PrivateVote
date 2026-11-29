@@ -8,7 +8,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-  <link rel="icon" href="{{ url_for('static', filename='img/logo.svg') }}">
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+  {% block head %}{% endblock %}
 </head>
 <body>
 
@@ -16,7 +17,7 @@
   <div class="topbar">
     <div class="container topbar__inner">
       <span class="topbar__tag">
-        <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="18" height="18">
+        <img src="{{ url_for('static', filename='img/favicon.png') }}" alt="" width="20" height="20">
         Secure · Private · Verifiable
       </span>
     </div>
@@ -26,7 +27,7 @@
   <header class="header">
     <div class="container header__inner">
       <a class="brand" href="{{ url_for('home') }}">
-        <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="PrivateVote logo" width="56" height="56">
+        <img src="{{ url_for('static', filename='img/logo.png') }}" alt="PrivateVote logo" width="62" height="62">
         <span class="brand__text">
           <span class="brand__name">Private<span>Vote</span></span>
           <span class="brand__ar" lang="ar" dir="rtl">صوتك سرّك</span>
@@ -37,45 +38,59 @@
           <a href="{{ url_for(endpoint) }}" class="nav__link {% if active == endpoint %}is-active{% endif %}">{{ label }}</a>
         {% endfor %}
       </nav>
-      <a class="btn btn--primary" href="{{ url_for('vote') }}">Start Voting <span aria-hidden="true">›</span></a>
+      <a class="btn btn--primary btn--lg" href="{{ url_for('vote') }}">Start Voting {{ icon('chevron-right') }}</a>
     </div>
   </header>
 
   <!-- page hero -->
   {% block hero %}
   <section class="hero hero--page">
+    <img class="hero__lotus" src="{{ url_for('static', filename='img/lotus-big.svg') }}" alt="">
     <div class="container hero__inner">
-      <h1 class="hero__title">{% block hero_title %}{% endblock %}</h1>
-      <p class="hero__ar" lang="ar" dir="rtl">{% block hero_ar %}{% endblock %}</p>
-      <p class="hero__lead">{% block hero_lead %}{% endblock %}</p>
+      {% block hero_icon %}{% endblock %}
+      <div>
+        <h1 class="hero__title">{% block hero_title %}{% endblock %}</h1>
+        <p class="hero__ar" lang="ar" dir="rtl">{% block hero_ar %}{% endblock %}</p>
+        <p class="hero__lead">{% block hero_lead %}{% endblock %}</p>
+      </div>
     </div>
   </section>
   {% endblock %}
 
   <main class="page">
+    {% block page %}
     <div class="container">
       {% block content %}{% endblock %}
     </div>
+    {% endblock %}
   </main>
 
   <!-- footer -->
   <footer class="footer">
     <div class="container footer__inner">
       <div class="footer__brand">
-        <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="64" height="64">
+        <img src="{{ url_for('static', filename='img/logo.png') }}" alt="" width="80" height="80">
         <div>
           <div class="brand__name brand__name--light">PrivateVote</div>
           <div class="brand__ar" lang="ar" dir="rtl">صوتك سرّك</div>
         </div>
       </div>
       <p class="footer__note">University project –<br>Computer Security &amp; Cryptography</p>
-      <div>
+      <div class="footer__col">
         <h3 class="footer__title">Quick Links</h3>
         <ul class="footer__links">
           {% for endpoint, label in nav %}
             <li><a href="{{ url_for(endpoint) }}">{{ label }}</a></li>
           {% endfor %}
         </ul>
+      </div>
+      <div class="footer__col">
+        <h3 class="footer__title">Stay Connected</h3>
+        <div class="footer__social">
+          <a href="#" aria-label="University">{{ icon('graduation-cap') }}</a>
+          <a href="https://github.com/MennatullahMourad/PrivateVote" aria-label="GitHub repository">{{ icon('git-branch') }}</a>
+          <a href="#" aria-label="Email">{{ icon('mail') }}</a>
+        </div>
       </div>
     </div>
     <div class="lotus-border" aria-hidden="true"></div>

@@ -1,11 +1,94 @@
 {% extends "base.html" %}
 {% block title %}Crypto Lab{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/lab.css') }}">
+{% endblock %}
+{% block hero_icon %}<img class="hero__icon" src="{{ url_for('static', filename='img/chip-lock.svg') }}" alt="">{% endblock %}
 {% block hero_title %}Crypto Lab{% endblock %}
-{% block hero_ar %}المعمل التشفيري{% endblock %}
-{% block hero_lead %}Explore and test 16 cryptographic algorithms, from classical to modern.{% endblock %}
+{% block hero_lead %}Explore and test 16 powerful cryptographic algorithms<br>from classical to modern.{% endblock %}
+
 {% block content %}
-<div class="card placeholder">
-  <h2>Coming next</h2>
-  <p>This page is built in a later step.</p>
+<div class="lab-grid">
+
+  <!-- ============ left: algorithm and key ============ -->
+  <section class="panel panel--left">
+    <h2 class="pill">{{ icon('flask-conical') }} Algorithm Categories</h2>
+
+    <div class="chips" id="chips" role="tablist" aria-label="Algorithm categories">
+      <button type="button" class="chip" data-cat="Classical">{{ icon('landmark') }} Classical</button>
+      <button type="button" class="chip" data-cat="Modern Symmetric">{{ icon('shield') }} Modern Symmetric</button>
+      <button type="button" class="chip" data-cat="Public Key">{{ icon('key-round') }} Public Key</button>
+      <button type="button" class="chip" data-cat="Hashing">{{ icon('hash') }} Hashing</button>
+    </div>
+
+    <label class="label" for="algo">Select Algorithm</label>
+    <select id="algo" class="input"></select>
+
+    <div id="keyBlock">
+      <label class="label" for="key" id="keyLabel">Key</label>
+      <input id="key" class="input input--key" type="text" spellcheck="false" autocomplete="off">
+      <div id="rsaKeys" hidden>
+        <textarea id="pubKey" class="input input--pem" rows="2" spellcheck="false" placeholder="Public key (used to encrypt)"></textarea>
+        <textarea id="privKey" class="input input--pem" rows="2" spellcheck="false" placeholder="Private key (used to decrypt)"></textarea>
+      </div>
+      <button type="button" class="btn-sm" id="genBtn" hidden>Generate key</button>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="act act--red"  id="encBtn" data-op="encrypt">{{ icon('lock') }} Encrypt</button>
+      <button type="button" class="act act--dark" id="decBtn" data-op="decrypt">{{ icon('lock-open') }} Decrypt</button>
+      <button type="button" class="act act--gold" id="hashBtn" data-op="hash">{{ icon('hash') }} Hash</button>
+      <button type="button" class="act act--line" id="verBtn" data-op="verify">{{ icon('check') }} Verify</button>
+    </div>
+    <div class="panel__sketch" aria-hidden="true"></div>
+  </section>
+
+  <!-- ============ right: input / output ============ -->
+  <section class="panel panel--right">
+    <h2 class="bar">{{ icon('pencil') }} Input Text</h2>
+    <textarea id="input" class="input io" rows="3" placeholder="Enter your text here..."></textarea>
+
+    <h2 class="bar">{{ icon('file-text') }} Output
+      <span class="bar__tools">
+        <button type="button" id="copyBtn" title="Copy output">{{ icon('copy') }}</button>
+        <button type="button" id="swapBtn" title="Use output as input (then Decrypt)">{{ icon('arrow-down-up') }}</button>
+      </span>
+    </h2>
+    <textarea id="output" class="input io io--out" rows="3" placeholder="Result will appear here..." spellcheck="false"></textarea>
+
+    <div class="status" id="status" role="status" aria-live="polite">
+      {{ icon('timer') }}
+      <span id="statusText">Execution Time: -- ms</span>
+      <span class="status__line"></span>
+      <img src="{{ url_for('static', filename='img/lotus-big.svg') }}" alt="" width="54">
+    </div>
+  </section>
 </div>
+
+<!-- ============ bottom: Compare All / About ============ -->
+<section class="panel panel--wide">
+  <div class="tabs" role="tablist">
+    <button type="button" class="tab is-active" data-tab="compare" role="tab">{{ icon('scale') }} Compare All</button>
+    <button type="button" class="tab" data-tab="about" role="tab">{{ icon('info') }} About Cryptography</button>
+  </div>
+
+  <div class="tab-pane" id="pane-compare">
+    <table class="table" id="cmpTable">
+      <thead>
+        <tr><th>Algorithm</th><th>Category</th><th>Key</th><th>Output</th><th>Round-trip</th><th>Time (ms)</th></tr>
+      </thead>
+      <tbody><tr><td colspan="6" class="empty">Loading…</td></tr></tbody>
+    </table>
+    <p class="note" id="cmpNote">Text: <b id="cmpText">HELLO</b> · ✔ = decrypting gives back the original text · — = hashes are one-way.
+      DES / 3DES / AES time includes PBKDF2 key derivation (slow on purpose).</p>
+  </div>
+
+  <div class="tab-pane" id="pane-about" hidden>
+    <div class="about-grid" id="aboutGrid"></div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/lab.js') }}"></script>
 {% endblock %}
