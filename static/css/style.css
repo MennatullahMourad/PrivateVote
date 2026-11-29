@@ -45,9 +45,6 @@ a { color: inherit; text-decoration: none; }
 .topbar { background: var(--ink); color: #E5E7EB; font-size: .85rem; }
 .topbar__inner { display: flex; justify-content: space-between; align-items: center; padding: .45rem 0; }
 .topbar__tag { display: inline-flex; align-items: center; gap: .5rem; }
-.lang-toggle { display: flex; border: 1px solid #4B5563; border-radius: 999px; overflow: hidden; }
-.lang-toggle__opt { padding: .15rem .8rem; }
-.lang-toggle__opt.is-active { background: var(--red); color: var(--white); }
 
 /* ---------- header ---------- */
 .header { background: var(--white); box-shadow: 0 1px 0 var(--line); position: sticky; top: 0; z-index: 10; }
@@ -64,15 +61,13 @@ a { color: inherit; text-decoration: none; }
 .nav__link.is-active { color: var(--red); border-bottom-color: var(--red); font-weight: 600; }
 
 /* ---------- hero ----------
-   Background: red gradient + pyramid silhouettes (original SVG).
-   To use a photo, put a FREE-licence image in static/img/hero.jpg and add it
-   as the last background layer below. */
+   Background: red gradient on the left (keeps the text readable)
+   fading out to show the pyramids photo (static/img/hero.jpg) on the right. */
 .hero {
   color: var(--white);
   background:
-    linear-gradient(90deg, rgba(158, 11, 35, .97) 0%, rgba(200, 16, 46, .88) 45%, rgba(200, 16, 46, .35) 100%),
-    url("../img/pyramids.svg") right bottom / auto 100% no-repeat,
-    linear-gradient(180deg, #F2B66B 0%, #D9822B 100%);
+    linear-gradient(90deg, rgba(158, 11, 35, .95) 0%, rgba(200, 16, 46, .78) 38%, rgba(200, 16, 46, .15) 75%, rgba(200, 16, 46, 0) 100%),
+    url("../img/hero.jpg") center 55% / cover no-repeat;
 }
 .hero__inner { padding: 2.5rem 0; }
 .hero--home .hero__inner { padding: 5rem 0 6rem; }

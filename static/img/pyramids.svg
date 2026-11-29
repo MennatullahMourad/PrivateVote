@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 300" preserveAspectRatio="xMaxYMax meet">
-  <circle cx="610" cy="90" r="38" fill="#FBE3A1" opacity=".75"/>
-  <path d="M330 300L520 70 710 300z" fill="#B5652A"/>
-  <path d="M520 70L710 300H585z" fill="#8E4B1F"/>
-  <path d="M560 300L680 150 800 300z" fill="#A85B25"/>
-  <path d="M680 150L800 300H720z" fill="#7F421A"/>
-  <path d="M250 300L340 190 430 300z" fill="#C0702F"/>
-  <path d="M340 190L430 300H370z" fill="#95501F"/>
-</svg>
