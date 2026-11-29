@@ -169,15 +169,32 @@ class Election:
 
     def tally(self):
         """Only after close(). Returns {candidate: count}."""
-        raise NotImplementedError
+        if not self._closed:
+            raise ValueError("Results are available only after the election is closed.")
+        ok, bad = self.verify_board()
+        if not ok:
+            raise ValueError(f"The board was modified at entry {bad}. Tally refused.")
+        results = {c: 0 for c in self._candidates}
+        for entry in self._entries:
+            aes_key = modern.rsa_decrypt(entry["wrapped_key"], self._tallier_private)
+            results[modern.aes_decrypt(entry["sealed_vote"], aes_key)] += 1
+        return results
 
     def verify_board(self):
         """Recompute the hash chain. Returns (ok: bool, first_bad_index: int | None)."""
-        raise NotImplementedError
+        prev = GENESIS_HASH
+        for entry in self._entries:
+            if self._chain_hash(prev, entry) != entry["chain_hash"]:
+                return False, entry["index"]
+            prev = entry["chain_hash"]
+        return True, None
 
     def verify_receipt(self, receipt):
         """True if the receipt's entry is on the board."""
-        raise NotImplementedError
+        receipt = str(receipt or "").strip().lower()
+        if not receipt:
+            raise ValueError("Please paste your receipt.")
+        return any(e["token_id"] == receipt for e in self._entries)
 
     # ---- data for the pages ----
     @property
