@@ -79,3 +79,13 @@ def test_empty_text_rejected():
 def test_otp_key_too_short():
     with pytest.raises(ValueError):
         c.otp_encrypt("HELLO WORLD", "ABC")
+
+
+def test_row_transposition_letters_only():
+    ct = c.row_transposition_encrypt("attack postponed", "ZEBRAS")
+    assert " " not in ct
+    assert c.row_transposition_decrypt(ct, "ZEBRAS").startswith("ATTACKPOSTPONED")
+
+
+def test_hill_output_is_uppercase():
+    assert c.hill_encrypt("Help", "3,3,2,5") == c.hill_encrypt("HELP", "3,3,2,5")

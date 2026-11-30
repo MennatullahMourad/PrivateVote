@@ -44,7 +44,7 @@
 <h2 class="section-title"><span>The voting flow</span></h2>
 <ol class="flow">
   <li><b>Register.</b> The voter enters their ID. The Registrar confirms they are eligible and have not voted.</li>
-  <li><b>Blind-sign.</b> The voter's browser hides (blinds) a random token: m′ = m · rᵉ mod n. The Registrar signs it: s′ = m′ᵈ mod n.</li>
+  <li><b>Blind-sign.</b> The voter side hides (blinds) a random token: m′ = m · rᵉ mod n. The Registrar signs only the blinded number: s′ = m′ᵈ mod n.</li>
   <li><b>Unblind.</b> The voter removes the blinding: s = s′ · r⁻¹ mod n, a valid signature on a token the Registrar never saw.</li>
   <li><b>Cast.</b> The vote is encrypted with AES; the AES key is encrypted with the Tallier's RSA public key. The Tallier checks the signature and that the token is unused.</li>
   <li><b>Close &amp; tally.</b> Only after the election closes are the ballots decrypted and counted.</li>
@@ -79,7 +79,8 @@
 <section class="box box--warn">
   <h2>{{ icon('info') }} Limitations</h2>
   <ul>
-    <li>This is an educational simulation running on one machine. Real anonymity also needs an anonymous network channel, otherwise timing or IP addresses could link a voter to a ballot.</li>
+    <li>This is an educational simulation running on one machine. The voter's steps (blinding and unblinding) run on the server on the voter's behalf; in a real system they must run on the voter's own device, so the server never sees the token.</li>
+    <li>Real anonymity also needs an anonymous network channel, otherwise timing or IP addresses could link a voter to a ballot.</li>
     <li>It does not protect against coercion or vote buying: a voter can show their receipt to someone else.</li>
     <li>The classical ciphers are included to show how cryptography evolved; they are not secure today. DES is also too weak for real use.</li>
     <li>The AI monitor only flags sessions for review; it does not block anyone, and it can raise false alarms.</li>
