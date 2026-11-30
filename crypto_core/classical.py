@@ -91,12 +91,43 @@ def hill_decrypt(text, key):
 
 
 def vigenere_encrypt(text, key):
-    raise NotImplementedError
+    if not text:
+        raise ValueError("Text must not be empty.")
+    if not isinstance(key, str) or not key.isascii() or not key.isalpha():
+        raise ValueError("Vigenere key must contain letters only.")
 
+    shifts = [ord(k) - ord("A") for k in key.upper()]
+    result = ""
+    i = 0  # counts only the letters we encrypt
+    for ch in text:
+        if ch.isascii() and ch.isalpha():
+            base = ord("A") if ch.isupper() else ord("a")
+            shift = shifts[i % len(shifts)]
+            result += chr((ord(ch) - base + shift) % 26 + base)
+            i += 1
+        else:
+            result += ch
+    return result
 
 def vigenere_decrypt(text, key):
-    raise NotImplementedError
+    if not text:
+        raise ValueError("Text must not be empty.")
+    if not isinstance(key, str) or not key.isascii() or not key.isalpha():
+        raise ValueError("Vigenere key must contain letters only.")
 
+    shifts = [ord(k) - ord("A") for k in key.upper()]
+    result = ""
+    i = 0
+    for ch in text:
+        if ch.isascii() and ch.isalpha():
+            base = ord("A") if ch.isupper() else ord("a")
+            shift = shifts[i % len(shifts)]
+            result += chr((ord(ch) - base - shift) % 26 + base)
+            i += 1
+        else:
+            result += ch
+    return result
+ 
 
 def autokey_encrypt(text, key):
     raise NotImplementedError
