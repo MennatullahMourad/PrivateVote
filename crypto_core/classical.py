@@ -374,8 +374,7 @@ def hill_encrypt(text, key):
         vec = [ord(ch.upper()) - ord("A") for ch in block]
         enc_vec = _mat_vec_mod26(mat, vec)
         for idx, val in enumerate(enc_vec):
-            ch_out = chr(val + ord("A"))
-            out_chars.append(ch_out if block[idx].isupper() else ch_out.lower())
+            out_chars.append(chr(val + ord("A")))      # uppercase, as in the sections
     return "".join(out_chars)
 
 
@@ -396,8 +395,7 @@ def hill_decrypt(text, key):
         vec = [ord(ch.upper()) - ord("A") for ch in block]
         dec_vec = _mat_vec_mod26(inv_mat, vec)
         for idx, val in enumerate(dec_vec):
-            ch_out = chr(val + ord("A"))
-            out_chars.append(ch_out if block[idx].isupper() else ch_out.lower())
+            out_chars.append(chr(val + ord("A")))      # uppercase, as in the sections
     return "".join(out_chars)
 
 
@@ -631,7 +629,10 @@ def row_transposition_encrypt(text, key):
     col_order = _column_order(key)
     cols = len(col_order)
 
-    padded = list(text.upper())
+    # letters only (as in the sections): spaces would reveal where words start
+    padded = [ch for ch in text.upper() if "A" <= ch <= "Z"]
+    if not padded:
+        raise ValueError("Text must contain letters for Row Transposition.")
     while len(padded) % cols != 0:
         padded.append("X")
 
@@ -651,6 +652,9 @@ def row_transposition_decrypt(text, key):
     col_order = _column_order(key)
     cols = len(col_order)
 
+    text = "".join(ch for ch in text.upper() if "A" <= ch <= "Z")
+    if not text:
+        raise ValueError("Ciphertext must contain letters.")
     if len(text) % cols != 0:
         raise ValueError("Row transposition ciphertext length must be a multiple of key length.")
 

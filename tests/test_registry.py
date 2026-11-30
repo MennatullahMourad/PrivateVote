@@ -13,3 +13,8 @@ def test_compare_all_every_algorithm_roundtrips():
         assert r["error"] == "", r
         if r["roundtrip_ok"] is not None:
             assert r["roundtrip_ok"], r["name"]
+
+
+def test_compare_all_reports_errors_per_row():
+    rows = {r["name"]: r for r in compare_all("x" * 400)}     # too long for RSA
+    assert rows["RSA"]["error"] and rows["Caesar"]["roundtrip_ok"]
