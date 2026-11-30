@@ -61,10 +61,68 @@ ALGORITHMS = {
 CATEGORIES = ["Classical", "Modern Symmetric", "Public Key", "Hashing"]
 
 
+import time
+
+# Ciphers that work on letters only and add padding (X / Z), as in the sections.
+# Their round-trip is checked on the letters, ignoring spaces and the padding.
+LETTERS_ONLY = {"Playfair", "Hill", "Row Transposition"}
+_rsa_pair = None
+
+
+def _session_rsa_keys():
+    """One RSA key pair per program run (generating it takes about a second)."""
+    global _rsa_pair
+    if _rsa_pair is None:
+        _rsa_pair = m.rsa_generate(2048)
+    return _rsa_pair
+
+
+def _letters(s):
+    return "".join(ch for ch in s.upper() if ch.isalpha()).replace("J", "I")
+
+
+def _same(name, original, recovered):
+    if name not in LETTERS_ONLY:
+        return recovered == original
+    o, r = _letters(original), _letters(recovered)
+    if name == "Playfair":                       # filler X between doubled letters, Z at the end
+        return o.replace("X", "") == r.replace("X", "").rstrip("Z") or o == r
+    return r.startswith(o) and set(r[len(o):]) <= {"X"}
+
+
 def compare_all(text):
     """
     Encrypt `text` with every algorithm.
     Returns a list of dicts:
         name, category, key, output, roundtrip_ok (True/False/None for hashes), ms, error
+    ms = time to encrypt AND decrypt (hashes: time to hash).
     """
-    raise NotImplementedError
+    if not text:
+        raise ValueError("Please enter some text first.")
+    rows = []
+    for name, a in ALGORITHMS.items():
+        row = dict(name=name, category=a["category"], key=a["sample_key"], output="",
+                   roundtrip_ok=None, ms=0.0, error="")
+        try:
+            if name == "One-Time Pad":
+                row["key"] = c.generate_otp_key(text)
+            t0 = time.perf_counter()
+            if name == "RSA":
+                private_pem, public_pem = _session_rsa_keys()
+                row["key"] = "RSA-2048 key pair"
+                t0 = time.perf_counter()               # do not count key generation
+                out = a["encrypt"](text, public_pem)
+                back = a["decrypt"](out, private_pem)
+            else:
+                out = a["encrypt"](text, row["key"])
+                back = a["decrypt"](out, row["key"]) if a["decrypt"] else None
+            row["ms"] = round((time.perf_counter() - t0) * 1000, 3)
+            row["output"] = out
+            if back is not None:
+                row["roundtrip_ok"] = _same(name, text, back)
+        except NotImplementedError:
+            row["error"] = "Not implemented yet."
+        except ValueError as e:                    # e.g. RSA message too long, no letters
+            row["error"] = str(e)
+        rows.append(row)
+    return rows
