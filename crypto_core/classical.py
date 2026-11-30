@@ -22,12 +22,38 @@ The tests in tests/test_classical.py contain the expected outputs.
 
 
 def caesar_encrypt(text, key):
-    raise NotImplementedError
+    if not text:
+        raise ValueError("Text must not be empty.")
+    try:
+        shift = int(key)
+    except (TypeError, ValueError):
+        raise ValueError("Caesar key must be an integer.")
 
+    result = ""
+    for ch in text:
+        if ch.isascii() and ch.isalpha():
+            base = ord("A") if ch.isupper() else ord("a")
+            result += chr((ord(ch) - base + shift) % 26 + base)
+        else:
+            result += ch
+    return result
 
 def caesar_decrypt(text, key):
-    raise NotImplementedError
+    if not text:
+        raise ValueError("Text must not be empty.")
+    try:
+        shift = int(key)
+    except (TypeError, ValueError):
+        raise ValueError("Caesar key must be an integer.")
 
+    result = ""
+    for ch in text:
+        if ch.isascii() and ch.isalpha():
+            base = ord("A") if ch.isupper() else ord("a")
+            result += chr((ord(ch) - base - shift) % 26 + base)
+        else:
+            result += ch
+    return result
 
 def affine_encrypt(text, key):
     """key: 'a,b' with gcd(a, 26) == 1."""
