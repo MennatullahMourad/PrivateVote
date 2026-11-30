@@ -19,6 +19,8 @@ Conventions (follow the sections, so results can be checked by hand):
 
 The tests in tests/test_classical.py contain the expected outputs.
 """
+import secrets
+import string
 
 
 def caesar_encrypt(text, key):
@@ -170,18 +172,53 @@ def autokey_decrypt(text, key):
 
 
 def generate_otp_key(text):
-    """Random letters, one per letter of `text` (use the `secrets` module)."""
-    raise NotImplementedError
+    if not text:
+        raise ValueError("Text must not be empty.")
+    count = sum(1 for ch in text if ch.isascii() and ch.isalpha())
+    return "".join(secrets.choice(string.ascii_uppercase) for _ in range(count))
 
 
 def otp_encrypt(text, key):
-    """Key must be at least as long as the number of letters in text."""
-    raise NotImplementedError
+    if not text:
+        raise ValueError("Text must not be empty.")
+    if not isinstance(key, str) or not key.isascii() or not key.isalpha():
+        raise ValueError("One-Time Pad key must contain letters only.")
+    letters = sum(1 for ch in text if ch.isascii() and ch.isalpha())
+    if len(key) < letters:
+        raise ValueError("One-Time Pad key must be at least as long as the text.")
 
+    shifts = [ord(k) - ord("A") for k in key.upper()]
+    result = ""
+    i = 0
+    for ch in text:
+        if ch.isascii() and ch.isalpha():
+            base = ord("A") if ch.isupper() else ord("a")
+            result += chr((ord(ch) - base + shifts[i]) % 26 + base)
+            i += 1
+        else:
+            result += ch
+    return result
 
 def otp_decrypt(text, key):
-    raise NotImplementedError
+    if not text:
+        raise ValueError("Text must not be empty.")
+    if not isinstance(key, str) or not key.isascii() or not key.isalpha():
+        raise ValueError("One-Time Pad key must contain letters only.")
+    letters = sum(1 for ch in text if ch.isascii() and ch.isalpha())
+    if len(key) < letters:
+        raise ValueError("One-Time Pad key must be at least as long as the text.")
 
+    shifts = [ord(k) - ord("A") for k in key.upper()]
+    result = ""
+    i = 0
+    for ch in text:
+        if ch.isascii() and ch.isalpha():
+            base = ord("A") if ch.isupper() else ord("a")
+            result += chr((ord(ch) - base - shifts[i]) % 26 + base)
+            i += 1
+        else:
+            result += ch
+    return result
 
 def rail_fence_encrypt(text, key):
     raise NotImplementedError
