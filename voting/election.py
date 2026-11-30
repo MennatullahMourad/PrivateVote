@@ -39,7 +39,11 @@ def _token_number(token_hex):
 
 
 def _token_id(token_hex):
-    """Public ID of a token (shown on the board and used as the receipt)."""
+    """Public ID of a token (shown on the board and used as the receipt).
+    The token is put in one standard form first (lowercase hex, no spaces), so the
+    same token written as UPPERCASE or with spaces still gets the same ID and
+    cannot be used to vote twice. ValueError if it is not valid hex."""
+    token_hex = bytes.fromhex(str(token_hex).strip()).hex()
     return hashlib.sha256(("id:" + token_hex).encode()).hexdigest()
 
 
@@ -173,7 +177,7 @@ class Election:
             raise ValueError("Results are available only after the election is closed.")
         ok, bad = self.verify_board()
         if not ok:
-            raise ValueError(f"The board was modified at entry {bad}. Tally refused.")
+            raise ValueError(f"The board was modified at entry #{bad + 1}. Tally refused.")
         results = {c: 0 for c in self._candidates}
         for entry in self._entries:
             aes_key = modern.rsa_decrypt(entry["wrapped_key"], self._tallier_private)
