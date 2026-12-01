@@ -8,9 +8,6 @@ A secure electronic voting web app and cryptography lab, built for the
 Every vote is **secret**, **counted once**, and **protected against tampering**, and every
 algorithm in the course syllabus can be tried in the app.
 
-**Demo video:** _link will be added here_
-
----
 
 ## Pages
 
